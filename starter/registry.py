@@ -1,10 +1,15 @@
+import shutil
+import tempfile
 from pathlib import Path
+
+from harness.contracts import atomic_text, file_hash, read_json, tree_hash, write_json
+from tools.lock import candidate_path, verify
 
 # Giữ nguyên tên smoke ở mức module: test thay hàm này bằng bản giả.
 # Cho sẵn thêm: harness.registry_ops.snapshot(registry_dir, version) kiểm schema
 # state, checksum memory và manifest <version>.sha256.json; harness.contracts có
 # file_hash, tree_hash, write_json, atomic_text; tools.lock có verify.
-from harness.registry_ops import ReleaseBlocked, smoke, smoke_label
+from harness.registry_ops import ReleaseBlocked, smoke, smoke_label, snapshot
 
 
 def release(version: str, gate_report: Path, lock: Path, approve: bool) -> dict:
@@ -29,7 +34,44 @@ def release(version: str, gate_report: Path, lock: Path, approve: bool) -> dict:
 
     Xem docs/GUIDE.md § CP5, docs/CONTRACTS.md § Registry.
     """
-    raise NotImplementedError("TODO T5: release")
+    if approve is not True or version != "v1":
+        raise ReleaseBlocked("Cần phê duyệt tường minh để phát hành v1")
+    workspace = lock.parent.parent
+    registry = workspace / "versions"
+    try:
+        locked = verify(workspace, lock)
+        report = read_json(gate_report)
+        expected = {
+            "decision": "ACCEPT", "exit_code": 0, "lock_hash": file_hash(lock),
+            "cand_hash": locked["cand_hash"], "prereg_hash": locked["prereg_hash"],
+        }
+        if any(type(report[key]) is not type(value) or report[key] != value
+               for key, value in expected.items()):
+            raise ReleaseBlocked("Biên bản gate không xác nhận ứng viên đã khóa")
+        with tempfile.TemporaryDirectory(dir=registry) as folder:
+            staged = Path(folder) / version
+            shutil.copytree(candidate_path(workspace, locked["candidate"]), staged)
+            state_path = staged / "state.json"
+            state = read_json(state_path)
+            state["memory_sha256"] = file_hash(staged / "memory.jsonl")
+            write_json(state_path, state)
+            smoke_result = smoke_label(smoke(staged, workspace))
+            if smoke_result != "3/3":
+                raise ReleaseBlocked(f"Smoke chỉ đạt {smoke_result}")
+            snapshot_hash = tree_hash(staged)
+            target = registry / version
+            if target.is_symlink() or (target.exists() and
+                                       (not target.is_dir() or tree_hash(target) != snapshot_hash)):
+                raise ReleaseBlocked("Phiên bản đã có snapshot khác")
+            if not target.exists():
+                staged.rename(target)
+            write_json(registry / f"{version}.sha256.json", {"snapshot_hash": snapshot_hash})
+            atomic_text(registry / "ACTIVE", version + "\n")
+    except ReleaseBlocked:
+        raise
+    except (OSError, TypeError, KeyError, ValueError) as exc:
+        raise ReleaseBlocked(f"Phát hành bị chặn: {exc}") from exc
+    return {"active": version, "smoke": smoke_result, "snapshot_hash": snapshot_hash}
 
 
 def rollback(to: str, registry_dir: Path) -> dict:
@@ -46,4 +88,20 @@ def rollback(to: str, registry_dir: Path) -> dict:
 
     Xem docs/GUIDE.md § CP5, docs/CONTRACTS.md § Registry.
     """
-    raise NotImplementedError("TODO T5: rollback")
+    try:
+        path, state = snapshot(registry_dir, to)
+        smoke_result = smoke_label(smoke(path))
+        if smoke_result != "3/3":
+            raise ReleaseBlocked(f"Smoke chỉ đạt {smoke_result}")
+        result = {
+            "active": to, "smoke": smoke_result, "state_restored": True,
+            "state_sha256": file_hash(path / "state.json"), "memory_sha256": state["memory_sha256"],
+        }
+        active = registry_dir / "ACTIVE"
+        if not active.exists() or active.read_text(encoding="utf-8").strip() != to:
+            atomic_text(active, to + "\n")
+        return result
+    except ReleaseBlocked:
+        raise
+    except (OSError, TypeError, KeyError, ValueError) as exc:
+        raise ReleaseBlocked(f"Rollback bị chặn: {exc}") from exc
