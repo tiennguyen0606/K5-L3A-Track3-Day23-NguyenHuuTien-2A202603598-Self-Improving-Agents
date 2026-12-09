@@ -50,6 +50,8 @@ Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
 |---|---|
 | [S1 · Memory có hạn dùng](../results/s1_memory.json) | Hai lượt thử với chunk đều đạt 2/6 trước và sau TTL. Với hợp đồng phân trang cũ mô phỏng, kết quả tăng từ 1/6 lên 2/6 khi memory hết hạn. Tác vụ `drift-paginate-031bd33a6d` chuyển từ trượt sang đạt. |
 | [S2 · Chọn ứng viên](../results/s2_search.json) | Chọn ứng viên có nhiều bài đạt nhất trong 5 bản đã đo trên val. Bản thắng đạt 31/40 trên val và 12/20 trên val_b, chênh 17,5 pp. Mô phỏng 5.000 lượt cho điểm cao nhất trung bình 69,01% khi tỷ lệ thật là 60%. |
+| [S3 · DSPy và GEPA](../results/s3_gepa.json) | OpenRouter miễn phí, 16 lượt đánh giá theo ngân sách GEPA và 20 lần gọi callback metric kể cả phản hồi cho từng predictor. Điểm trên phần dev dùng để chọn prompt tăng từ 1/4 lên 2/4. Ứng viên qua guard, tăng 17,5 pp trên val mock và bị `REJECT` vì token tăng 41,27%. |
+| [S4 · Claude Code](../results/s4_claude_code.md) | Claude Code qua OpenRouter sinh một diff từ các cụm dev rút gọn và v0. Ứng viên qua guard, tăng 17,5 pp trên val mock và bị `REJECT` vì 3 hồi quy, gồm 1 protected, cùng mức tăng token 24,23%. |
 | [S5 · Sandbox Docker](../results/s5_sandbox.json) | Docker và subprocess đều đạt trên cùng fixture, không timeout hay lỗi. `match=true`. |
 | [S6 · Độ ổn định](../results/s6_reliability.json) | V1 đạt 25/40 ở cả ba lượt mock và cùng các tác vụ qua cả ba lượt. Pass@3 và pass^3 cùng bằng 62,5%. Chuỗi tuần minh họa kích hoạt cảnh báo ở tuần 3 và 4 với ngưỡng 85%. |
 
