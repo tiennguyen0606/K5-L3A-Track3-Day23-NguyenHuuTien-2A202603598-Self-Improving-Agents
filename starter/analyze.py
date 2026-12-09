@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from harness.contracts import read_jsonl
+
 
 class SplitError(ValueError):
     pass
@@ -23,7 +25,9 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    rows = read_jsonl(path)
+    _require_dev(rows)
+    return rows
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +42,27 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if min_size < 1:
+        raise ValueError("Kích thước cụm phải lớn hơn 0")
+    _require_dev(rows)
+    groups = {}
+    for row in rows:
+        tags = row.get("failed_tags", [])
+        if row["passed"] or not tags:
+            continue
+        key = f"{row['family']}:{tags[0]}"
+        task_id = row["task_id"]
+        cluster = groups.setdefault(key, Cluster(key, [], []))
+        if task_id not in cluster.task_ids:
+            cluster.task_ids.append(task_id)
+        cluster.evidence.extend(
+            {"task_id": task_id, "split": "dev", "event": event}
+            for event in row.get("events", []) if event.get("type") == "test_result"
+        )
+    return [cluster for _, cluster in sorted(groups.items())
+            if len(cluster.task_ids) >= min_size and len(cluster.evidence) >= 2]
+
+
+def _require_dev(rows: list[dict]) -> None:
+    if any(not isinstance(row, dict) or row.get("split") != "dev" for row in rows):
+        raise SplitError("Trace chỉ được chứa tác vụ dev")
