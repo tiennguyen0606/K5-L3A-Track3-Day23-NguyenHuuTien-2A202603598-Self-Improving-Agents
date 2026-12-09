@@ -43,3 +43,14 @@ Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
 | Val còn hạn chế gì (ít mẫu, thiên lệch khi chọn ứng viên) | Với 40 cặp và chỉ 8 bài protected, một vài cặp đã có thể làm thay đổi quyết định. CI 90% từ −2,63 đến +27,50 pp vẫn chứa 0. Nếu dùng lại val để chọn hoặc chỉnh ứng viên, ước lượng của bản được chọn dễ thiên lệch lên. |
 | Held-out so với val, chưa có thì ghi CHƯA ĐO | **CHƯA ĐO**. Cần đo cả v0 và ứng viên đã khóa trên cùng tập held-out mới có thể đối chiếu. |
 | Bước tiếp theo và cách kiểm chứng | Giữ v0 sau REJECT. Trong một vòng mới, thử đưa chỉ dẫn riêng cho nhóm tác vụ chunk và chốt tiêu chí trước khi đánh giá. Dùng tập đánh giá độc lập để kiểm xem cải thiện trên chunk có lặp lại và hồi quy protected có về 0 hay không. |
+
+## Thí nghiệm mở rộng
+
+| Mục | Kết quả |
+|---|---|
+| [S1 · Memory có hạn dùng](../results/s1_memory.json) | Hai lượt thử với chunk đều đạt 2/6 trước và sau TTL. Với hợp đồng phân trang cũ mô phỏng, kết quả tăng từ 1/6 lên 2/6 khi memory hết hạn. Tác vụ `drift-paginate-031bd33a6d` chuyển từ trượt sang đạt. |
+| [S2 · Chọn ứng viên](../results/s2_search.json) | Chọn ứng viên có nhiều bài đạt nhất trong 5 bản đã đo trên val. Bản thắng đạt 31/40 trên val và 12/20 trên val_b, chênh 17,5 pp. Mô phỏng 5.000 lượt cho điểm cao nhất trung bình 69,01% khi tỷ lệ thật là 60%. |
+| [S5 · Sandbox Docker](../results/s5_sandbox.json) | Docker và subprocess đều đạt trên cùng fixture, không timeout hay lỗi. `match=true`. |
+| [S6 · Độ ổn định](../results/s6_reliability.json) | V1 đạt 25/40 ở cả ba lượt mock và cùng các tác vụ qua cả ba lượt. Pass@3 và pass^3 cùng bằng 62,5%. Chuỗi tuần minh họa kích hoạt cảnh báo ở tuần 3 và 4 với ngưỡng 85%. |
+
+Các phép đo mở rộng dùng workspace riêng. `val_b` ở S2 là tập kiểm tra lại cho thí nghiệm chọn ứng viên. Kết quả held-out của giảng viên vẫn **CHƯA ĐO**.

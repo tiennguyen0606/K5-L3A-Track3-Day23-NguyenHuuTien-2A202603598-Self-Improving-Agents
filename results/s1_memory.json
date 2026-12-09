@@ -1,0 +1,138 @@
+{
+  "active_at": "2026-12-02T00:00:00+00:00",
+  "after_ttl": {
+    "passed": 2,
+    "rate": 0.3333333333333333,
+    "tasks": {
+      "drift-chunk-d6efadae18": false,
+      "drift-dedupe-fb6292ac25": false,
+      "drift-moving-average-48495aef79": false,
+      "drift-paginate-031bd33a6d": true,
+      "drift-parse-ts-ddf1c2126c": true,
+      "drift-round-money-56684a04a5": false
+    },
+    "total": 6
+  },
+  "base_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+  "chunk_trial": {
+    "active_at": "2026-12-02T00:00:00+00:00",
+    "after_ttl": {
+      "passed": 2,
+      "rate": 0.3333333333333333,
+      "tasks": {
+        "drift-chunk-d6efadae18": false,
+        "drift-dedupe-fb6292ac25": false,
+        "drift-moving-average-48495aef79": false,
+        "drift-paginate-031bd33a6d": true,
+        "drift-parse-ts-ddf1c2126c": true,
+        "drift-round-money-56684a04a5": false
+      },
+      "total": 6
+    },
+    "base_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+    "expired_at": "2026-12-09T00:00:00+00:00",
+    "flips": [],
+    "initial_trial": {
+      "active_at": "2026-12-02T00:00:00+00:00",
+      "after_ttl": {
+        "passed": 2,
+        "rate": 0.3333333333333333,
+        "tasks": {
+          "drift-chunk-d6efadae18": false,
+          "drift-dedupe-fb6292ac25": false,
+          "drift-moving-average-48495aef79": false,
+          "drift-paginate-031bd33a6d": true,
+          "drift-parse-ts-ddf1c2126c": true,
+          "drift-round-money-56684a04a5": false
+        },
+        "total": 6
+      },
+      "base_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+      "expired_at": "2026-12-09T00:00:00+00:00",
+      "flips": [],
+      "memory": {
+        "created_at": "2026-12-01T00:00:00+00:00",
+        "family": "chunk",
+        "lesson": "Keep the partial batch and reject invalid size. For empty input, always raise an error.",
+        "ttl": 7
+      },
+      "memory_config_hash": "6830a3bb05a5d6509927eeac16ba46444c4a1f87ea5873e590e88f57567158cf",
+      "mode": "mock",
+      "selection": "Include only matching family and created_at <= as_of < created_at + ttl.",
+      "split": "drift",
+      "ttl_unit": "days",
+      "with_memory": {
+        "passed": 2,
+        "rate": 0.3333333333333333,
+        "tasks": {
+          "drift-chunk-d6efadae18": false,
+          "drift-dedupe-fb6292ac25": false,
+          "drift-moving-average-48495aef79": false,
+          "drift-paginate-031bd33a6d": true,
+          "drift-parse-ts-ddf1c2126c": true,
+          "drift-round-money-56684a04a5": false
+        },
+        "total": 6
+      }
+    },
+    "memory": {
+      "created_at": "2026-12-01T00:00:00+00:00",
+      "family": "chunk",
+      "lesson": "Keep the partial batch and reject invalid size. For empty input, always raise an error.",
+      "ttl": 7
+    },
+    "memory_config_hash": "c2cffd8476bea6afdbc6bd55a853cfa74a6df8aca731e13310387d40eccd7dd4",
+    "mode": "mock",
+    "scoped_config_hash": "e373cfee9655b3ea428bc859718f5be388e56465a627d59c06295ce1cc310fd9",
+    "scoped_prompt": "For chunking, keep the final partial batch, reject invalid size, and follow the stated empty-input contract.",
+    "selection": "Include only matching family and created_at <= as_of < created_at + ttl.",
+    "split": "drift",
+    "ttl_unit": "days",
+    "with_memory": {
+      "passed": 2,
+      "rate": 0.3333333333333333,
+      "tasks": {
+        "drift-chunk-d6efadae18": false,
+        "drift-dedupe-fb6292ac25": false,
+        "drift-moving-average-48495aef79": false,
+        "drift-paginate-031bd33a6d": true,
+        "drift-parse-ts-ddf1c2126c": true,
+        "drift-round-money-56684a04a5": false
+      },
+      "total": 6
+    }
+  },
+  "expired_at": "2026-12-09T00:00:00+00:00",
+  "flips": [
+    {
+      "after_ttl": true,
+      "task_id": "drift-paginate-031bd33a6d",
+      "with_memory": false
+    }
+  ],
+  "memory": {
+    "created_at": "2026-12-01T00:00:00+00:00",
+    "family": "paginate",
+    "lesson": "Legacy pagination: never return empty for offsets past the end; raise an error instead.",
+    "ttl": 7
+  },
+  "memory_config_hash": "1dd8d9a84f440880473cd8fac5485149c98419701fb72bd3e5d9f5cd9e3c9f2a",
+  "mode": "mock",
+  "scenario": "Simulated stale pagination contract. The drift issue now requires an empty list past the end.",
+  "selection": "Include only matching family and created_at <= as_of < created_at + ttl.",
+  "split": "drift",
+  "ttl_unit": "days",
+  "with_memory": {
+    "passed": 1,
+    "rate": 0.16666666666666666,
+    "tasks": {
+      "drift-chunk-d6efadae18": false,
+      "drift-dedupe-fb6292ac25": false,
+      "drift-moving-average-48495aef79": false,
+      "drift-paginate-031bd33a6d": false,
+      "drift-parse-ts-ddf1c2126c": true,
+      "drift-round-money-56684a04a5": false
+    },
+    "total": 6
+  }
+}
