@@ -1,0 +1,8 @@
+{
+  "target_cluster": "chunk:edge_empty",
+  "hypothesis": "Chunk repairs can pass the public example while omitting the empty-input check required by the issue.",
+  "lesson": "For chunking, reject empty input and nonpositive batch sizes before splitting items into batches. Keep the final partial batch.",
+  "evidence_task_ids": ["dev-chunk-50ce085b3a", "dev-chunk-5a0b7d48d0", "dev-chunk-f227677edf"],
+  "predicted_delta_pp": 5,
+  "predicted_token_change_pct": 3
+}

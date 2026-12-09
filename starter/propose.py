@@ -1,4 +1,10 @@
+import json
+import shutil
+import tempfile
+from dataclasses import asdict
 from pathlib import Path
+
+from harness.contracts import atomic_text
 
 # Cho sẵn trong harness/proposals.py: schema Proposal, bộ đọc JSON nghiêm ngặt và
 # hàm ghi diff cùng metadata. Nên đọc trước khi viết hai hàm bên dưới.
@@ -19,7 +25,26 @@ def build_reflection_prompt(clusters: list[dict], config_dir: Path, max_cards: i
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: build_reflection_prompt")
+    if any(cluster.get("split") != "dev" for cluster in clusters):
+        raise ValueError("Chỉ dùng cụm dev")
+    cards = []
+    for cluster in clusters[:max(0, min(3, max_cards))]:
+        events = [
+            {key: event[key] for key in ("suite", "passed", "attempt", "failed_tags") if key in event}
+            for item in cluster["evidence"] if item.get("split") == "dev"
+            for event in [item["event"]]
+        ]
+        cards.append({"key": cluster["key"], "count": len(cluster["task_ids"]), "events": events})
+    config = {
+        path.relative_to(config_dir).as_posix(): path.read_text(encoding="utf-8")
+        for path in [config_dir / "system_prompt.md", config_dir / "memory.jsonl",
+                     *sorted((config_dir / "skills").glob("*.md"))]
+    }
+    return [
+        {"role": "system", "content": "Use dev evidence to propose one configuration change. Return a Proposal JSON object."},
+        {"role": "user", "content": json.dumps({"split": "dev", "cards": cards, "config": config},
+                                                ensure_ascii=False)},
+    ]
 
 
 def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
@@ -36,4 +61,34 @@ def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: make_candidate")
+    parse_proposal(json.dumps(asdict(proposal)))
+    if out_dir.exists() or out_dir.is_symlink():
+        raise ValueError("Thư mục ứng viên đã tồn tại")
+    source = base_dir / proposal.target_file
+    if proposal.change_type == "add_skill":
+        if source.exists() or source.is_symlink():
+            raise ValueError("Skill đã tồn tại")
+        before = ""
+    else:
+        before = source.read_text(encoding="utf-8")
+    after = proposal.content.replace("\r\n", "\n")
+    if proposal.change_type == "add_memory":
+        separator = "\n" if before and not before.endswith("\n") else ""
+        after = before + separator + after.strip() + "\n"
+    if before == after:
+        raise ValueError("Đề xuất không thay đổi cấu hình")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out_dir.parent) as temp:
+        staged = Path(temp) / "snapshot"
+        shutil.copytree(base_dir, staged, symlinks=True)
+        target = staged / proposal.target_file
+        if not target.parent.resolve().is_relative_to(staged.resolve()):
+            raise ValueError("Đường dẫn đích nằm ngoài snapshot")
+        atomic_text(target, after)
+        staged.rename(out_dir)
+    try:
+        write_candidate_record(out_dir, proposal, before, after)
+    except OSError:
+        shutil.rmtree(out_dir)
+        raise
+    return out_dir
