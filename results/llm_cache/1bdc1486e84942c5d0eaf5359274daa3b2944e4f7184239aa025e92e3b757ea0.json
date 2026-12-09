@@ -1,0 +1,7 @@
+{
+  "cache_key": "1bdc1486e84942c5d0eaf5359274daa3b2944e4f7184239aa025e92e3b757ea0",
+  "mode": "mock",
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "provider": "mock",
+  "response": "```python\ndef parse_ts_log_lines_10e8fa469a(value, separator='@31@'):\n    \"\"\"Repair operation for the generated input contract.\"\"\"\n    value = value.replace(separator, 'T', 1)\n    stamp = datetime.fromisoformat(value)\n    if stamp.tzinfo is None: return stamp.replace(tzinfo=timezone.utc)\n    return stamp.astimezone(timezone.utc)\n```"
+}
